@@ -107,7 +107,9 @@ function renderTodayDate() {
 
 // 기존 카드 ID를 유지해야 즐겨찾기와 기기별 정렬이 이어진다.
 function withAcornKnight(apps) {
-  const url = 'acorn-knight.html';
+  const version = '2.3.0';
+  const url = 'acorn-knight.html?v=' + version;
+  const primaryLabel = 'v' + version + ' 실행';
   const description = '구슬을 튕겨 적을 물리치고, 원소 반응과 융합으로 나만의 조합을 만드세요.';
   const existing = Object.entries(apps).find(([id, app]) => {
     const title = cleanText(app?.title).replace(/\s+/g, '');
@@ -122,15 +124,15 @@ function withAcornKnight(apps) {
       app_acorn_knight: {
         title: '도토리 기사의 구슬 모험', description,
         category: 'game', icon: '🌰', color: '#277157',
-        primaryLabel: '실행', primaryUrl: url, openMode: 'new',
+        primaryLabel, primaryUrl: url, openMode: 'new',
         visible: true, featured: false, isNew: false, order: 95
       }
     };
   }
 
   const [id, app] = existing;
-  if (app.primaryUrl === url && app.primaryLabel !== 'v2.0 실행') return apps;
-  const updated = { ...app, primaryUrl: url, primaryLabel: 'v2.1 실행' };
+  if (app.primaryUrl === url && app.primaryLabel === primaryLabel) return apps;
+  const updated = { ...app, primaryUrl: url, primaryLabel };
   const legacy = cleanText(app.primaryUrl);
   if (!cleanText(app.secondaryUrl) && /^https:\/\/script\.google\.com\//i.test(legacy)) {
     updated.secondaryLabel = '이전 버전 · 저장 기록';

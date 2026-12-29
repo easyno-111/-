@@ -129,8 +129,8 @@ function withAcornKnight(apps) {
   }
 
   const [id, app] = existing;
-  if (app.primaryUrl === url) return apps;
-  const updated = { ...app, primaryUrl: url, primaryLabel: 'v2.0 실행' };
+  if (app.primaryUrl === url && app.primaryLabel !== 'v2.0 실행') return apps;
+  const updated = { ...app, primaryUrl: url, primaryLabel: 'v2.1 실행' };
   const legacy = cleanText(app.primaryUrl);
   if (!cleanText(app.secondaryUrl) && /^https:\/\/script\.google\.com\//i.test(legacy)) {
     updated.secondaryLabel = '이전 버전 · 저장 기록';

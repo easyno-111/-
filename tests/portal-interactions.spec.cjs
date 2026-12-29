@@ -87,7 +87,8 @@ async function setup(options = {}) {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
   await page.locator('.app-tile').first().waitFor();
-  assert.equal(await page.locator('.app-tile').count(), 18);
+  const ids = await page.locator('.app-tile').evaluateAll(nodes => nodes.map(node => node.dataset.appId));
+  assert.deepEqual(ids.sort(), [...Object.keys(apps), 'app_acorn_knight'].sort());
   return { context, page, errors };
 }
 
@@ -133,6 +134,18 @@ async function mouseDrag(page, from, to) {
 }
 
 const tests = [
+  ['Acorn Knight opens the current version from the portal', async () => {
+    const s = await setup({ mobile: true });
+    const { page } = s;
+    const game = fs.readFileSync(path.join(ROOT, 'acorn-knight.html'), 'utf8');
+    const version = game.match(/APP_VERSION\s*=\s*['"]([\d.]+)['"]/)[1];
+    await opener(page, 'app_acorn_knight').tap();
+    const dialog = page.locator('#launchChoiceDialog');
+    await dialog.waitFor({ state: 'visible' });
+    const link = await dialog.locator('a').first().getAttribute('href');
+    assert.equal(new URL(link, page.url()).href, new URL('acorn-knight.html?v=' + version, page.url()).href);
+    await closeScenario(s);
+  }],
   ['desktop hover opens a stable, traversable explanation card', async () => {
     const s = await setup(); const { page } = s;
     const otherBefore = await tile(page, 'app3').boundingBox();

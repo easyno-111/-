@@ -105,11 +105,45 @@ function renderTodayDate() {
   els.todayDate.dateTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
+// 기존 카드 ID를 유지해야 즐겨찾기와 기기별 정렬이 이어진다.
+function withAcornKnight(apps) {
+  const url = 'acorn-knight.html';
+  const description = '구슬을 튕겨 적을 물리치고, 원소 반응과 융합으로 나만의 조합을 만드세요.';
+  const existing = Object.entries(apps).find(([id, app]) => {
+    const title = cleanText(app?.title).replace(/\s+/g, '');
+    return id === 'app_acorn_knight'
+      || /^도토리(?:기사의|기사|의)?(?:구슬)?모험(?:v?\d+(?:\.\d+)*)?$/i.test(title)
+      || /(?:^|\/)acorn-knight\.html(?:[?#]|$)/i.test(cleanText(app?.primaryUrl));
+  });
+
+  if (!existing) {
+    return {
+      ...apps,
+      app_acorn_knight: {
+        title: '도토리 기사의 구슬 모험', description,
+        category: 'game', icon: '🌰', color: '#277157',
+        primaryLabel: '실행', primaryUrl: url, openMode: 'new',
+        visible: true, featured: false, isNew: false, order: 95
+      }
+    };
+  }
+
+  const [id, app] = existing;
+  if (app.primaryUrl === url) return apps;
+  const updated = { ...app, primaryUrl: url, primaryLabel: 'v2.0 실행' };
+  const legacy = cleanText(app.primaryUrl);
+  if (!cleanText(app.secondaryUrl) && /^https:\/\/script\.google\.com\//i.test(legacy)) {
+    updated.secondaryLabel = '이전 버전 · 저장 기록';
+    updated.secondaryUrl = legacy;
+  }
+  return { ...apps, [id]: updated };
+}
+
 function loadCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (!cached || typeof cached !== 'object') return false;
-    state.apps = cached.apps || {};
+    state.apps = withAcornKnight(cached.apps || {});
     state.categories = cached.categories || {};
     state.settings = { ...DEFAULT_SETTINGS, ...(cached.settings || {}) };
     state.cacheAvailable = Boolean(Object.keys(state.apps).length || Object.keys(state.categories).length);
@@ -787,7 +821,7 @@ if (cacheLoaded) {
 }
 
 function fillFallbackFor(part) {
-  if (part === 'apps' && !Object.keys(state.apps).length) state.apps = cloneData(DEFAULT_APPS);
+  if (part === 'apps' && !Object.keys(state.apps).length) state.apps = withAcornKnight(cloneData(DEFAULT_APPS));
   if (part === 'categories' && !Object.keys(state.categories).length) state.categories = cloneData(DEFAULT_CATEGORIES);
   if (part === 'settings') state.settings = { ...DEFAULT_SETTINGS, ...state.settings };
   state[`${part}Loaded`] = true;
@@ -829,7 +863,7 @@ async function connectRealtimeData() {
     const { ref, onValue } = database;
 
     onValue(ref(db, 'portal/apps'), snapshot => {
-      state.apps = snapshot.val() || {};
+      state.apps = withAcornKnight(snapshot.val() || {});
       state.loadError = '';
       state.dataSource = 'firebase';
       markLoaded('apps');
@@ -855,4 +889,3 @@ async function connectRealtimeData() {
 }
 
 connectRealtimeData();
-

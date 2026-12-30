@@ -1,9 +1,10 @@
-// Firebase Console → 프로젝트 설정 → 내 앱 → 웹 앱 → SDK 설정 및 구성 → 구성
-// 아래 중괄호를 Firebase의 firebaseConfig 객체로 교체하세요. 서버 비밀키는 넣지 마세요.
+// Firebase web app configuration for Acorn Adventure. Access is governed by RTDB rules.
 export default {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyD2UtvkiaZQGx11IVoz8ocjYg-dmawj2g4",
+  authDomain: "acorn-adventure-1c905.firebaseapp.com",
+  databaseURL: "https://acorn-adventure-1c905-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "acorn-adventure-1c905",
+  storageBucket: "acorn-adventure-1c905.firebasestorage.app",
+  messagingSenderId: "677003991238",
+  appId: "1:677003991238:web:bcbc30eeefa9da772e1fc7"
 };

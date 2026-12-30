@@ -12,7 +12,25 @@ const game=fs.readFileSync(require('path').join(__dirname,'../acorn-knight.html'
 await vm.runInNewContext(game+'\n('+checks.toString()+')()',context)
 })();
 function checks(){
-chooseHero();armory(chooseHero,'knight');startMode('story','knight');toMap();
+const tiles=new Set();
+for(let z=0;z<12;z++)for(let s=0;s<3;s++){
+ const tile=jewel31({z,s});
+ if(tile.width!==24||tile.height!==24)throw Error('tile size');
+ tiles.add(tile.toBuffer('image/png').toString('base64'))
+}
+if(tiles.size!==36)throw Error('duplicate tile');
+renderTitle(createCanvas(240,210).getContext('2d'));
+const menu=showChoices;
+let cards31;
+showChoices=(title,sub,cards)=>{cards31=cards};
+$('#townKnight').click();cards31[1].pick();
+if(townHero()!=='mage'||SCREEN!=='title')throw Error('town selection');
+$('#townVault').click();atlas31(village);
+if(cards31.length!==36)throw Error('gallery');
+$('#gate31').click();cards31[0].pick();
+if(G.hero!=='mage'||G.ancient[0].uid!=='starter')throw Error('loadout');
+showChoices=menu;
+toMap();
 const frame=createCanvas(240,400),ctx=frame.getContext('2d');
 startBattle('elite',3);renderBattle(ctx);syncControls();
 console.log((()=>{
@@ -20,6 +38,7 @@ console.log((()=>{
  for(const kind of ['battle','elite']){
  startBattle(kind,2);const total=kind==='battle'?2:3, w=G.wins;
  for(let i=1;i<=total;i++){
+ syncControls();if(!$('#round31').dataset.title.includes(i+' / '+total+' 라운드'))throw Error('round display');
  check(B.wave===i&&B.waves===total&&G.wins===w,'round count');
  B.charge=21;B.enemies.forEach(e=>e.hp=0);victory();victory();
  for(let j=0;j<49;j++)updateBattle();
@@ -29,7 +48,7 @@ console.log((()=>{
  }
  for(let z=0;z<12;z++){
  G.ancient=[0,1,2].map(s=>({s,z,q:4,opts:[[0,5],[1,4],[2,8],[3,10]]}));
- startBattle('boss',2,true);fire();
+ startBattle('boss',2,true);if(!$('#round31').dataset.title.includes('보스'))throw Error('boss display');fire();
  for(let j=0;j<500&&B.phase==='shot';j++){tick++;updateBattle();if(j%25===0)renderBattle($('#cv-battle').getContext('2d'))}
  }
  toMap();G.gold=9999;resume3(0);check(G.gold!==9999,'resume');

@@ -42,5 +42,30 @@ module.exports = async function town(browser, baseURL, activeContexts) {
   await page.locator('#btn-new').tap();
   await page.locator('#scr-choice.active #ch-list .card').first().tap();
   await page.locator('#scr-act.active').waitFor();
+  // Use the actual story loadout and a fresh first encounter.
+  await page.evaluate(()=>startBattle('battle',0,true));
+  const lens=page.locator('#lens35');
+  const board=page.locator('#cv-battle');
+  await lens.tap();
+  const pos=await page.evaluate(()=>{
+    const p=B.pegs.find(p=>p.risk==='aim')||B.pegs.find(p=>p.alive&&!p.off);
+    const r=document.querySelector('#cv-battle').getBoundingClientRect();
+    return {x:p.x*r.width/240,y:p.y*r.height/400};
+  });
+  await board.tap({position:pos});
+  await page.locator('#resume35').tap();
+  assert.equal(await page.evaluate(()=>B.phase),'aim');
+  await page.locator('#gear35 [data-gear="0"]').tap();
+  await page.locator('#modal.open [data-close]').last().tap();
+  await shot('acorn-field');
+  await board.tap();
+  await page.waitForFunction(()=>B.phase==='shot');
+  await lens.tap();
+  const frozen=await page.evaluate(()=>B.shotTick);
+  await page.locator('#report35').tap();
+  await page.locator('#modal.open [data-close]').last().tap();
+  assert.equal(await page.evaluate(()=>B.shotTick),frozen);
+  await lens.tap();
+  await page.waitForFunction(t=>B.shotTick>t||B.phase!=='shot',frozen);
   assert.deepEqual(errors,[]);
 };

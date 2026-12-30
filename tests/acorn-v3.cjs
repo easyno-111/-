@@ -73,6 +73,38 @@ console.log((()=>{
   renderBattle(ctx);
  }
  const pin34=(x=110)=>({x,y:240,r:3,type:'n',alive:true});
+ G.ancient=[starter];
+ startBattle('battle',0,true);
+ const oldAim={...B.aim};
+ lens35(true);fire();check(B.phase==='aim','lens fired');
+ const target=B.pegs.find(p=>p.risk==='aim')||B.pegs[0];
+ inspect35(target);check($('#modal').classList.contains('open'),'inspect');
+ $('#resume35').click();check(!B.inspect35&&!B.pressed&&B.aim.x===oldAim.x,'resume');
+ fire();lens35(true);
+ const shotTime=B.shotTick;updateBattle();check(B.shotTick===shotTime,'inspect during shot');
+ lens35(false);
+ B.element='impact';B.orb={id:'pebble',lvl:1};
+ const crowBall=B.balls[0],firstPin=pin34(),secondPin=pin34(130);
+ B.pegs=[firstPin,secondPin];
+ impact34(crowBall,firstPin,[secondPin]);check(!secondPin.coat,'plain pebble applied a layer');
+ infuse34(firstPin,'ice');impact34(crowBall,firstPin,[secondPin]);check(B.k33.seen.has('쇄빙'),'pebble disabled shatter');
+ contact33({child:true},firstPin);contact33(crowBall,{type:'u'});
+ check(B.k33.n===0,'crown credited bumper or child');
+ for(let i=1;i<=15;i++){
+  contact33(crowBall,firstPin);
+  check((B.k33.thorns35||0)===(i>=12?15:Math.floor(i/3)*3),'thorn threshold '+i)
+ }
+ check(B.k33.spikes35.length===4&&secondPin.coat==='leaf','storm');
+ renderBattle(ctx);
+ for(let i=1;i<=40;i++){
+  B.hits=i;B.crit=i%2===0;B.bonus=i/31;B.aimHit=i%3===0;B.jackpot=i%7===0;
+  const total=shotDamage(true);
+  check(total===B.last35.rows.reduce((a,r)=>a+r[1],0),'damage accounting');
+  check(B.last35.thorns<=15&&B.last35.thorns>=0,'cap')
+ }
+ gearInfo35(starter);closeModal();report35();closeModal();
+ openHelp();$('#renew35').click();syncControls();check(profile.guides35.length===1,'first hint');
+ for(let j=0;j<10;j++)syncControls();check(profile.guides35.length===1,'repeated tip');
  for(const [a,b,name] of reactions){
   loadGear([]);B.element=b;
   const q=pin34(),next=pin34(128);B.pegs=[q,next];
@@ -135,7 +167,7 @@ console.log((()=>{
  training();$('#practiceGear').value='core2';$('#pair').value='';$('#trainer').value='knight';$('#trial').value='fire';$('#arenaChoice').value='0|';
  $('#testPlay').click();check(kit()[0].z===2&&JSON.stringify(profile.wear)===originalWear,'trial gear');
  comboGuide();elementGuide();
- return 'rounds, gear, resume, loot, reactions, awakenings and training ok'
+ return 'crown, inspection, damage breakdown, tips, rounds, gear, resume, loot, reactions, awakenings and training ok'
  })());
 return (async()=>{
  let server=null;client3={d:{runTransaction:async(_,f)=>{const value=f(server);if(value)server=value;return {committed:!!value}},serverTimestamp:()=>123}};

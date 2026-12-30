@@ -422,7 +422,7 @@ button.deck-pick:hover{box-shadow:inset 0 0 0 2px var(--gold)}
   <div id="challengeTime" hidden></div>
 
   <section class="screen active" id="scr-title">
-    <header class="top32"><div><small>도토리 기사의 구슬 모험</small><h1>별씨 마을</h1></div><div><strong id="townNuts"></strong><small id="version-tag">v3.5.0</small></div></header>
+    <header class="top32"><div><small>도토리 기사의 구슬 모험</small><h1>별씨 마을</h1></div><div><strong id="townNuts"></strong><small id="version-tag">v3.5.1</small></div></header>
     <div id="street32">
       <div id="world32">
         <canvas id="cv-title" width="960" height="400"></canvas>
@@ -619,7 +619,7 @@ const SPR_RECOLOR={
 
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
-const APP_VERSION='3.5.0',SAVE_VERSION=9;
+const APP_VERSION='3.5.1',SAVE_VERSION=9;
 const W=240,H=400,TOP=118,BR=4,GRAV=0.06,REST=0.78,MAXSP=6;
 let tick=0,SCREEN='title',G=null,B=null;
 const pick=a=>a[Math.floor(randomGame()*a.length)];
@@ -1667,7 +1667,7 @@ function onPegHit2(o,p){
   if(p.type==='b')bombHit(p,false);else markHit(p);
   contact33(o,p);
 }
-function hurtEnemy(e,d){
+function hurtEnemy(e,d,thorn=false){
   if(e.hp<=0||d<=0)return;
   if(e.frozen>0&&has('frostpotion'))d=Math.round(d*1.5);
   const cap=e.scale===4?(B.kind==='hidden'?400:130+100*Math.min(G.act,LAST)):e.scale===3?90+70*Math.min(G.act,LAST):0;
@@ -1692,7 +1692,8 @@ function hurtEnemy(e,d){
 
 
   const s=d>=80?4:d>=30?3:2;
-  popNum(e.x+rint(-6,6),100-16*e.scale-(s*6),dd,dd>=80?'#ffcd75':d>=30?'#ef7d57':'#f4f4f4',s);
+  if(thorn)popNum(e.x,Math.max(15,100-16*e.scale-12),dd?'-'+dd:'0',dd?'#beff62':'#73eff7',2);
+  else popNum(e.x+rint(-6,6),100-16*e.scale-(s*6),dd,dd>=80?'#ffcd75':d>=30?'#ef7d57':'#f4f4f4',s);
   if(e.hp<=0&&e.dying==null){
   if(e.scale===4)finisher(e);
     const cy=100-8*e.scale;e.dying=34;
@@ -1734,8 +1735,9 @@ function report35(){
  const data=live?B.live35:B.last35;
  if(!data)return openModal('<h2>발사 피해</h2><p>페그에 튕기면 피해가 쌓여요. 발사 중에는 예상 피해, 정산 후에는 직전 발의 내역을 볼 수 있어요.</p>'+close35);
  openModal('<h2>'+(live?'예상 피해':'직전 발사')+' · '+data.total+'</h2><p>'+data.name+' · '+data.n+'회 직접 충돌 · 반응 '+data.reactions+'회</p>'+
- data.rows.map(([label,v])=>row35(label,(v>0?'+':'')+v)).join('')+row35('합계',data.total)+
- '<p class="muted">적 한 명 기준으로 갑옷과 피해 저항을 적용하기 전 수치예요. 별도로 준 스킬·폭탄 피해는 제외합니다.'+(live?' 발사가 끝나면 추가 효과가 정산돼요.':'')+'</p>'+close35)
+ data.rows.map(([label,v])=>row35(label,(v>0?'+':'')+v)).join('')+row35('구슬 피해',data.total)+
+ ((data.thorns||data.armor)?'<h3>별도 즉시 타격</h3>'+row35('가시로 줄인 체력',data.thorns)+(data.armor?row35('가시로 깎은 방어도',data.armor):''):'')+
+ '<p class="muted">구슬 피해는 적 한 명의 방어·저항 적용 전 수치예요. 가시·스킬·폭탄은 별도로 적중해요.'+(live?' 발사가 끝나면 추가 효과가 정산돼요.':'')+'</p>'+close35)
 }
 const close35='<button class="btn warm wide" data-close>닫기</button>';
 const row35=(s,v)=>'<div class="r35"><span>'+s+'</span><b>'+v+'</b></div>';
@@ -1802,7 +1804,7 @@ function gearInfo35(x){
  if(!x.s&&x.z===0){
   const n=k?.n||0,raw=k?.thorns35||0;
   if(B.phase==='shot')shotDamage(false,true);
-  text+=(B.phase==='aim'&&B.last35?row35('직전 발 가시 피해',B.last35.thorns||0):'')+row35('가시 발사',Math.min(4,Math.floor(n/3))+' / 4')+row35('다음 가시',n>=12?'이번 발 완료':(3-n%3)+'충돌 뒤')+row35('가시 누적',raw)+row35('상한 적용 후',k?.applied35||0)+'<p class="muted">보조 구슬과 범퍼는 세지 않아요. 가시 피해는 발사 마지막에 합쳐져요. 고정 추가 피해의 합계는 기본 계산값의 28%까지예요. 전격 연쇄 반응은 10%까지예요. 소수점은 올려요.</p>'
+  text+=(B.phase==='aim'&&B.last35?row35('직전 발 가시 피해',B.last35.thorns||0):'')+row35('가시 발사',(k?.spikes35?.length||0)+' / 4')+row35('다음 가시',n>=12?'이번 발 완료':(3-n%3)+'충돌 뒤')+row35('즉시 깎은 체력',raw)+row35('깎은 방어도',k?.armor36||0)+'<p class="muted">가시가 닿으면 앞의 적을 바로 공격해요. 방어도부터 깎고, 남은 피해만큼 체력이 줄어요. 구슬 피해에는 다시 더하지 않아요.</p>'
  }else if(!x.s&&cores34[x.z])text+=row35('각성',k?.awake?'발동 완료':(k?.meter||0)+' / '+(k?.need||(frostRoll34(x)==='swift'?6:8)));
  if(x.s===1)text+=row35('이번 발 전체 복원', (k?.revives||0)+' / 7');
  if(x.s===2&&[4,12,13].includes(x.z))text+=row35('구조', (x.z===4?B.reborn3:x.z===13?B.frog33:k?.saved||B.phase==='shot'&&B.shotTick>=780)?'사용 종료':'대기 중');
@@ -1841,15 +1843,35 @@ function ping35(s){
 }
 function thorn35(o,p,k){
  const storm=k.n===12,e=frontEnemy();if(!e)return;
- const amount=Math.min(storm?6:3,18+G.act*4-k.dmg);
- k.dmg+=amount;k.thorns35=(k.thorns35||0)+amount;
- (k.spikes35??=[]).push({x:p.x,y:p.y,tx:e.x,ty:100-8*e.scale,t:tick,storm,amount});
+ const amount=storm?6:3;
+ (k.spikes35??=[]).push({x:p.x,y:p.y,tx:e.x,ty:100-8*e.scale,age:0,storm,amount});
  ping35(0);beep(storm?940:630,.09,'triangle');ring(p.x,p.y,'#adf55c',storm?36:15);
  if(storm){
   for(const q of nearby34(p,72).slice(0,2))infuse34(q,'leaf');
   banner('가시 폭풍!','lime',120,165,true);freeze(3);
   guide35('storm','12번 튕겨 가시 폭풍이 발동했어요. 주변 페그 최대 두 곳에 자연이 남아요.')
- }else guide35('thorn','가시 왕관 발동! 본체가 3번 튕길 때마다 가시 피해가 쌓여요. 왕관을 누르면 내역을 볼 수 있어요.')
+ }else guide35('thorn','가시 왕관 발동! 가시가 닿을 때마다 앞의 적에게 즉시 피해를 줘요. 초록 숫자를 보세요.')
+}
+// Advance on simulation frames only. Rendering and inspecting cannot cause damage.
+function advanceThorns36(b,flush=false){
+ const k=b.k33;
+ if(!k?.spikes35)return;
+ for(const a of k.spikes35){
+  a.age++;
+  if(a.landed)continue;
+  const e=frontEnemy();
+  if(!e){a.landed=true;a.age=36;continue}
+  a.tx=e.x;a.ty=100-8*e.scale;
+  if(a.age<14&&!flush)continue;
+  a.age=14;a.landed=true;
+  const hp=e.hp,armor=e.armor||0;
+  hurtEnemy(e,a.amount,true);
+  k.thorns35=(k.thorns35||0)+hp-e.hp;
+  k.armor36=(k.armor36||0)+armor-(e.armor||0);
+  ring(a.tx,a.ty,'#b4ff66',a.storm?21:10);
+  beep(a.storm?330:510,.06,'triangle',.045);
+  if(allDead()&&!b.trial){b.thornClear36=true;b.balls=[]}
+ }
 }
 function vine35(ctx,o,k){
  ctx.save();
@@ -1862,9 +1884,9 @@ function vine35(ctx,o,k){
   }
  }
  for(const a of k?.spikes35||[]){
-  const age=tick-a.t;if(age>35)continue;
+  const age=a.age;if(age>35)continue;
   const f=Math.min(1,age/14),u=a.x+(a.tx-a.x)*f,v=a.y+(a.ty-a.y)*f;
-  if(age<16){
+  if(!a.landed){
    const angle=Math.atan2(a.ty-a.y,a.tx-a.x);
    for(const j of (a.storm?[-1,0,1]:[0])){
     const x=u+j*14*Math.sin(f*Math.PI),y=v+j*3;
@@ -1873,7 +1895,7 @@ function vine35(ctx,o,k){
   }else{
    ctx.globalAlpha=Math.min(1,(36-age)/9);
    for(let i=0;i<8;i++){const r=age-10;line(a.tx+r*Math.cos(i*.785),a.ty+r*Math.sin(i*.785),a.tx+(r+3)*Math.cos(i*.785),a.ty+(r+3)*Math.sin(i*.785),'#abff6f',2)}
-   drawNum(ctx,'+'+a.amount,a.tx,a.ty-age+4,'#beff62',2)
+
   }
   if(a.storm)for(let i=0;i<Math.min(16,age);i++){
    const x=a.tx+Math.sin(i*.7)*10,y=101-i*3;
@@ -1916,8 +1938,8 @@ function shotDamage(withJackpot,details=withJackpot){
   if(B.pegs.some(p=>p.alive&&p.risk==='ward'))t*=.75;
   if(rows)step('방패 페그');
   const k=B.k33,extra=Math.min(k?.dmg||0,Math.ceil(t*(B.tuned.chain&&B.reactions?.10:.28)));
-  if(k)k.applied35=Math.min(extra,k.thorns35||0);
-  if(rows)step('가시 왕관',t+(k?.applied35||0));
+
+  
   t+=extra;
   if(rows)step('기타 고정 피해');
   const matchup=bosses34[B.bossId];
@@ -1925,7 +1947,8 @@ function shotDamage(withJackpot,details=withJackpot){
   if(B.bossId)t*=B.cracked?1.25:B.weak?1:.72;
   if(rows){
    step('보스 상성·약점');
-   const record={rows,thorns:k?.applied35||0,total:Math.round(t),name:ORBS[B.orb.id].name,n:k?.n||0,reactions:B.reactions};
+   if(B.thornClear36){rows.length=0;rows.push(['가시로 전멸 · 구슬 공격 생략',0]);t=0}
+   const record={rows,thorns:k?.thorns35||0,armor:k?.armor36||0,total:Math.round(t),name:ORBS[B.orb.id].name,n:k?.n||0,reactions:B.reactions};
    if(withJackpot)G.last35=B.last35=record;else B.live35=record
   }
   return Math.round(t);
@@ -1944,9 +1967,9 @@ function refreshBoard(origin){
   B.rings.push({x:ox,y:oy,r:4,max:220,col:'#a7f070',t:0});beep(520,0.3,'sine',0.05);
 }
 function endShot(){
-  stopFever();
+  advanceThorns36(B,true);stopFever();
   const b=B;showNextOrbButton(false);if(b)b.skipAvailable=false;b.phase='resolve';
-  finishFlight();resolveBoss();settlePins();if(b.phase==='dead')return;if(b.trial)return resolveTrial();
+  finishFlight();resolveBoss();if(!b.thornClear36)settlePins();if(b.phase==='dead')return;if(b.trial)return resolveTrial();
   const d=b.tuned,total=shotDamage(true);
   if(d.heal)healHero(Math.min(OP('healCap',5+5*b.orb.lvl),Math.floor(b.hits/OP('healDiv',6))*OP('healAmt',b.orb.lvl)));
   if(d.goldEvery){const g=Math.floor(b.hits/d.goldEvery);if(g>0){G.gold+=g;banner('금화 +'+g,'gold',40,70);updateHUD();}}
@@ -2140,6 +2163,7 @@ function nextAct(){
 function updateBattle(){
   const b=B;if(!b)return;
   if(b.inspect35||b.targeting||$('#modal').classList.contains('open'))return;
+  if(b.phase!=='shot'&&b.k33?.spikes35)for(const a of b.k33.spikes35)a.age++;
   if(b.flashT>0)b.flashT--;
   if(b.freeze>0){b.freeze--;return;}
   for(let i=b.timers.length-1;i>=0;i--){const tm=b.timers[i];if(tm&&--tm.t<=0){b.timers.splice(i,1);tm.fn();if(B!==b||b.phase==='intermission')break;}}
@@ -2147,7 +2171,7 @@ function updateBattle(){
   movePegs(b.pegs);if(G.zone==='machine')for(const p of b.pegs)if(p.gearX!=null&&p.weak)p.x=p.gearX+Math.sin(tick/23+p.weak)*9;moveTerrain(b.terrain);
   if(b.phase==='shot'){
     if(b.k33?.slowUntil>b.shotTick&&tick%2)return;
-    b.shotTick++;
+    b.shotTick++;advanceThorns36(b);
     const terr=(o,t,imp)=>{if(imp<0.7||o.tCd>0)return;o.tCd=8;const m=MATS[t.mat];burst(o.x,o.y,m.hi,m.slow?8:4,m.slow?0.8:1.4);beep(m.snd+Math.random()*60,0.04,m.slow?'sine':'triangle',0.03);if(m.bouncy){ring(o.x,o.y,'#ef7d57',12);if(has('goldcoil'))addHits(2,o.x,o.y);}};
     const wall=o=>{if(has('spring')&&o.wallCd<=0){o.wallCd=12;addHits(1,o.x,o.y);burst(o.x,o.y,'#94b0c2',6);beep(900,0.05,'triangle');}};
     for(const o of b.balls){
@@ -2176,7 +2200,7 @@ function updateBattle(){
     }
     updateShotWatch();
     b.balls=b.balls.filter(o=>o.y<H+12&&o.life<(o.echo33?150:1800)&&b.shotTick<1800);
-    if(!b.balls.length)endShot();
+    if(!b.balls.length&&!b.k33?.spikes35?.some(a=>!a.landed))endShot();
   }
   b.pegs.forEach(p=>{if(p.type==='z')p.off=Math.sin(tick*0.035+p.x*0.13)<-0.35;if(p.cool>0)p.cool--;if(p.flash>0)p.flash--;if(p.grow>0)p.grow--;if(p.respawn>0&&--p.respawn===0){p.alive=true;p.grow=12;}
     if(!p.alive&&p.regen>0&&--p.regen===0){p.alive=true;p.hit=false;p.grow=14;if(p.bloom34){infuse34(p,'ice');delete p.bloom34}if(b.phase==='shot'){ring(p.x,p.y,'#73eff7',12);beep(1900,0.04,'sine',0.03);}}});
@@ -3635,7 +3659,7 @@ function previewCombo(){
  const recipe=storm?['water','shock']:pick?[pick.a,pick.b]:match34(core,el)?[core,el]:null;
  const boss=bosses34[B.bossId];
  const summary=!recipe&&B.orb.id==='pebble'&&el==='impact'?'조약돌 · 원소를 남기지 않아요':recipe?recipe.map(e=>elements[e][0]).join(' + ')+' → '+match34(...recipe).name+(storm?' · 첫 명중':pick?' · '+pick.n+'곳':' · 공전'):'이번 발 · '+elements[el][0]+(core?' / '+ultimate34[core][0]+' 준비':' · 주변에 원소 남기기');
- const hint=!boss&&!recipe&&kit()[0]?.z===0?'가시 왕관 · 3번 튕기면 +3, 12번째에 가시 폭풍':boss?'약점 '+elements[boss[0]][0]+' · 내성 '+elements[boss[1]][0]+' · 눌러서 반응표':recipe?match34(...recipe).effect:'조합 가능 · '+Object.keys(combos[el]).map(e=>elements[e][0]).join(' / ');
+ const hint=!boss&&!recipe&&kit()[0]?.z===0?'가시 왕관 · 3번 튕기면 즉시 타격 3, 12번째는 6':boss?'약점 '+elements[boss[0]][0]+' · 내성 '+elements[boss[1]][0]+' · 눌러서 반응표':recipe?match34(...recipe).effect:'조합 가능 · '+Object.keys(combos[el]).map(e=>elements[e][0]).join(' / ');
  B.preview={el,targets,storm,summary,hint,ready};
  if(B.previewText!==summary+hint)comboLine(summary,hint,elements[el][1]);
  B.previewText=summary+hint
@@ -4751,8 +4775,9 @@ function mixScore(){
  if(playing)volume(playing,feverPlayer ? .035 : .29);
 }
 async function syncScore(){
- const id=G&&musicEnabled&&!document.hidden&&!['title','end'].includes(SCREEN)?(G.zone||mapTracks[G.act]):'';
- if(!AC||!id||!mapTracks.includes(id)){
+ const town=SCREEN==='title'||(!G&&['bag','choice','hall'].includes(SCREEN));
+ const id=musicEnabled&&!document.hidden?(town?'town':G&&SCREEN!=='end'?(G.zone||mapTracks[G.act]):''):'';
+ if(!AC||!id||(id!=='town'&&!mapTracks.includes(id))){
   generation++;requested='';fadeOut();return;
  }
  if(requested===id)return;
@@ -4768,7 +4793,7 @@ async function syncScore(){
   source.buffer=buffer;source.loop=true;gain.gain.value=0;
   source.connect(gain);gain.connect(AC.destination);
   source.onended=()=>{source.disconnect();gain.disconnect()};
-  fadeOut();source.start();playing={source,gain};mixScore();
+  fadeOut();source.start();playing={source,gain,id};mixScore();
  }catch(err){
   if(token===generation){fadeOut();requested='';console.warn('지역 음악 로드 실패',id,err)}
  }
@@ -4777,7 +4802,7 @@ function resumeScore(){
  try{
   if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
   if(AC.state==='suspended')AC.resume().catch(()=>{});
-  if(!requested&&G)syncScore();
+  if(!requested)syncScore();
  }catch{}
 }
 function setupScore(){
@@ -4785,8 +4810,8 @@ function setupScore(){
  const buttons=[$('#soundButton'),$('#mapMusic'),$('#fightMusic')];
  function labels(){
   buttons.forEach((b,i)=>{
-   b.textContent=(i?'♪ ':'배경·피버 음악 ')+(musicEnabled?'켜짐':'꺼짐');
-   b.title='배경·피버 음악 전환';
+   b.textContent=(i?'♪ ':'♪ 음악 ')+(musicEnabled?'켜짐':'꺼짐');
+   b.title='마을·지역·피버 음악 전환';
   });
  }
  labels();
@@ -4877,7 +4902,7 @@ function newTile33(ctx,x,c,m,a){
 }
 
 const lineages=[
- ['숲','#99ef73','가시 왕관','본체가 3번 튕길 때마다 가시 +3. 12번째에는 가시 폭풍 +6과 자연 부여. 발사당 최대 +15, 피해 상한 적용.','새순','g','참나무','발사 시 방어 +2'],
+ ['숲','#99ef73','가시 왕관','본체 3·6·9충돌에 가시로 즉시 3피해. 12번째에는 가시 폭풍으로 6피해와 자연 부여. 보조 구슬과 범퍼 제외.','새순','g','참나무','발사 시 방어 +2'],
  ['늪','#2eea97','포식자의 세포','본체 6충돌마다 구슬 성장 (최대 +3)','젤리','m','분열핵','본체 12충돌에 분열'],
  ['동굴','#73eff7','영원의 눈꽃','결정 4개로 얼음막 생성 · 일반 핀 1회 복원 · 15충돌에 선두 지연','빙결','i','눈보라','15히트에 방어 +5'],
  ['묘지','#c1a6ff','망자의 등불','첫 4충돌에 맞힌 일반 페그가 한 번 더 부활','유령','l','망령','첫 발 피해 +25%'],

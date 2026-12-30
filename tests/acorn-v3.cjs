@@ -90,8 +90,15 @@ console.log((()=>{
  infuse34(firstPin,'ice');impact34(crowBall,firstPin,[secondPin]);check(B.k33.seen.has('쇄빙'),'pebble disabled shatter');
  contact33({child:true},firstPin);contact33(crowBall,{type:'u'});
  check(B.k33.n===0,'crown credited bumper or child');
+ const victim=frontEnemy();victim.armor=0;victim.hp=victim.maxHp=100;
+ const beforeThorns=B.k33.dmg;
  for(let i=1;i<=15;i++){
   contact33(crowBall,firstPin);
+  const hp=victim.hp;
+  for(let j=0;j<13;j++)advanceThorns36(B);
+  check(victim.hp===hp,'early thorn damage');
+  advanceThorns36(B);
+  check(victim.hp===100-(B.k33.thorns35||0)&&B.k33.dmg===beforeThorns,'instant damage not deferred');
   check((B.k33.thorns35||0)===(i>=12?15:Math.floor(i/3)*3),'thorn threshold '+i)
  }
  check(B.k33.spikes35.length===4&&secondPin.coat==='leaf','storm');
@@ -102,6 +109,21 @@ console.log((()=>{
   check(total===B.last35.rows.reduce((a,r)=>a+r[1],0),'damage accounting');
   check(B.last35.thorns<=15&&B.last35.thorns>=0,'cap')
  }
+ check(B.last35.thorns===15&&!B.last35.rows.some(r=>r[0]==='가시 왕관'),'double counted');
+ loadGear([0]);
+ const [left,right]=B.enemies.slice().sort((a,b)=>a.x-b.x);
+ B.enemies=[left,right];left.hp=2;left.armor=0;left.noSplit=true;
+ right.hp=10;right.armor=2;right.noSplit=true;
+ for(let i=0;i<6;i++)contact33(B.balls[0],firstPin);
+ lens35(true);updateBattle();check(!B.k33.spikes35[0].age,'paused damage');lens35(false);
+ B.balls=[];B.freeze=0;
+ for(let i=0;i<14;i++)updateBattle();
+ check(left.hp===0&&right.hp===9&&right.armor===0&&B.last35.thorns===3&&B.last35.armor===2,'retarget, armor, final projectile');
+ loadGear([0]);
+ const last=frontEnemy();B.enemies=[last];last.hp=1;last.armor=0;last.noSplit=true;
+ for(let i=0;i<3;i++)contact33(B.balls[0],firstPin);
+ B.skipAvailable=true;forceNextOrb();
+ check(last.hp===0&&B.phase==='resolve'&&B.last35.total===0&&B.last35.thorns===1,'thorn finish');
  gearInfo35(starter);closeModal();report35();closeModal();
  openHelp();$('#renew35').click();syncControls();check(profile.guides35.length===1,'first hint');
  for(let j=0;j<10;j++)syncControls();check(profile.guides35.length===1,'repeated tip');

@@ -107,7 +107,7 @@ function renderTodayDate() {
 
 // 기존 카드 ID를 유지해야 즐겨찾기와 기기별 정렬이 이어진다.
 function withAcornKnight(apps) {
-  const version = '3.5.1';
+  const version = '3.5.2';
   const url = 'acorn-knight.html?v=' + version;
   const primaryLabel = 'v' + version + ' 실행';
   const description = '별씨 마을에서 영웅과 고대 유물을 정비한 뒤 던전으로 출발하세요.';

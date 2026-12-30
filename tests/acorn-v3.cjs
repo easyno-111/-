@@ -91,15 +91,15 @@ console.log((()=>{
  contact33({child:true},firstPin);contact33(crowBall,{type:'u'});
  check(B.k33.n===0,'crown credited bumper or child');
  const victim=frontEnemy();victim.armor=0;victim.hp=victim.maxHp=100;
- const beforeThorns=B.k33.dmg;
+ const beforeThorns=B.k33.direct['쇄빙']?.hp;
  for(let i=1;i<=15;i++){
   contact33(crowBall,firstPin);
   const hp=victim.hp;
   for(let j=0;j<13;j++)advanceThorns36(B);
   check(victim.hp===hp,'early thorn damage');
   advanceThorns36(B);
-  check(victim.hp===100-(B.k33.thorns35||0)&&B.k33.dmg===beforeThorns,'instant damage not deferred');
-  check((B.k33.thorns35||0)===(i>=12?15:Math.floor(i/3)*3),'thorn threshold '+i)
+  check(victim.hp===100-(B.k33.direct['가시 왕관']?.hp||0)&&B.k33.direct['쇄빙']?.hp===beforeThorns,'instant damage not deferred');
+  check((B.k33.direct['가시 왕관']?.hp||0)===(i>=12?15:Math.floor(i/3)*3),'thorn threshold '+i)
  }
  check(B.k33.spikes35.length===4&&secondPin.coat==='leaf','storm');
  renderBattle(ctx);
@@ -127,14 +127,72 @@ console.log((()=>{
  gearInfo35(starter);closeModal();report35();closeModal();
  openHelp();$('#renew35').click();syncControls();check(profile.guides35.length===1,'first hint');
  for(let j=0;j<10;j++)syncControls();check(profile.guides35.length===1,'repeated tip');
+ const dummy37=ids=>{
+  loadGear(ids);const target=frontEnemy();
+  B.enemies=[target];target.maxHp=target.hp=300;target.armor=0;target.noSplit=true;
+  return target
+ };
+ const contacts37=n=>{for(let j=0;j<n;j++)contact33(B.balls[0],pin34())};
+ const laser=dummy37([11,18,14]);
+ G.ancient[0].q=3;B.hits=10;
+ const charge0=B.charge;
+ contacts37(2);check(laser.hp===298,'immediate laser');
+ contacts37(4);
+ check(laser.hp===294&&B.k33.fireballs.length===1,'launched dragon');
+ lens35(true);updateBattle();check(!B.k33.fireballs[0].age,'paused fireball');lens35(false);
+ for(let j=0;j<11;j++)advanceAttacks37(B);
+ check(laser.hp===294,'early fireball');renderBattle(ctx);advanceAttacks37(B);
+ check(laser.hp===290,'fireball hit');
+ contacts37(6);
+ check(laser.hp===268&&B.k33.direct['뇌신 강림'].hp===10&&B.k33.direct['전설 핵'].hp===6,'set and core');
+ contacts37(6);advanceAttacks37(B,true);
+ check(laser.hp===260&&B.k33.direct['아기 용'].hits===3&&B.charge===charge0,'multi source limit');
+ const result=shotDamage(true);report35();closeModal();
+ check(!B.last35.rows.some(r=>r[0]==='기타 고정 피해')&&laser.hp===260,'separate ledger');
+ endShot();check(B.dispVal===result,'shot total changed');
+ for(let i=0;i<70&&laser.hp===260;i++){tick++;updateBattle()}
+ check(laser.hp===260-result,'direct damage counted twice');
+ const storm=dummy37([11]);
+ wake34(B.balls[0],pin34());check(storm.hp===297,'first lightning');
+ B.balls=[];B.freeze=0;
+ for(let i=0;i<18;i++)updateBattle();
+ check(B.phase==='resolve'&&storm.hp===291&&B.last35.direct['천둥폭풍'].hits===3,'last lightning');
+ for(const [z,amount] of [[4,7],[5,5]]){
+  const enemy=dummy37([z]);wake34(B.balls[0],pin34());
+  check(enemy.hp===300-amount,'instant awakening '+z)
+ }
+ const fireTarget=dummy37([4,17]);const hot=pin34();B.k33.echo.set(hot,'lava');contact33(B.balls[0],hot);
+ check(fireTarget.hp===295,'lava');
+ for(let j=0;j<10;j++){const q=pin34();B.k33.marks.add(q);contact33(B.balls[0],q)}
+ check(fireTarget.hp===283&&B.k33.direct['작은 태양'].hits===6,'solar limit');
+ const buff=dummy37([17,18,15]);contacts37(12);
+ check(buff.hp===300&&B.bonus>.35,'multiplier only');
+ const shield=dummy37([11]);shield.armor=3;contacts37(4);
+ check(shield.armor===0&&shield.hp===299&&B.k33.direct['인공위성'].armor===3,'laser armor');
+ const boss=dummy37([11]);boss.scale=4;boss.hp=150;contacts37(2);
+ check(boss.hp===149&&boss.overflow===1&&B.k33.direct['인공위성'].bank===1,'boss phase');
+ const stop=dummy37([11]);stop.hp=2;contacts37(2);for(let i=0;i<6&&B.phase==='shot';i++)updateBattle();
+ check(B.directClear&&B.phase==='resolve'&&B.last35.total===0&&B.last35.direct['인공위성'].hp===2,'early kill');
+ const savedRelics37=G.relics;G.relics=['rune50'];
+ const spear=dummy37([]);B.hits=19;triggers37();check(spear.hp===300,'early spear');
+ B.hits=20;triggers37();triggers37();check(spear.hp===280,'spear once');
+ G.relics=savedRelics37;
+ const electric=dummy37([]),other={...electric,x:186};B.enemies.push(other);B.sets.lightning=6;
+ B.hits=9;triggers37();check(electric.hp===300,'before milestone');
+ B.hits=21;triggers37();triggers37();
+ check(electric.hp===284&&other.hp===284,'group lightning');
+ finishFlight();check(electric.hp===284&&other.hp===284,'bonus repeated at settlement');
+ const dmg37={대화재:1,감전:1,쇄빙:1,열충격:5,'전자 폭풍':3,일식:3,과부하:3,산불:1,초전도:2};
  for(const [a,b,name] of reactions){
-  loadGear([]);B.element=b;
+  const foe=dummy37([]);B.element=b;
   const q=pin34(),next=pin34(128);B.pegs=[q,next];
   infuse34(q,a);infuse34(q,a);infuse34(q,a);infuse34(q,a);
   check(q.depth===3&&match34(b,a).name===name,'stack '+name);
   const charge=B.charge;
   impact34(B.balls[0],q,[next]);
   check(B.reactions===1&&B.k33.seen.has(name)&&!q.coat&&next.alive&&B.charge===charge,'reaction '+name);
+  check(foe.hp===300-(dmg37[name]||0),'immediate reaction '+name);
+  react34(B.balls[0],q,[a,b],1);check(foe.hp===300-(dmg37[name]||0),'duplicate '+name);
   drawField34(ctx)
  }
  loadGear([2]);B.element='impact';
@@ -169,9 +227,9 @@ console.log((()=>{
  B.pegs=[peg];tick3(ball,0);
  check(peg.alive&&B.k33.marks.has(peg)&&!B.k33.n&&!B.hits,'orbit cannot hit remotely');
  contact33({child:true},peg);
- check(!B.k33.n&&!B.k33.dmg,'child triggered effects');
+ check(!B.k33.n&&!B.k33.direct['작은 태양'],'child triggered effects');
  contact33(ball,peg);
- check(B.k33.n===1&&B.k33.dmg===2,'marked impact');
+ check(B.k33.n===1&&B.k33.direct['작은 태양'].hp===2,'marked impact');
  loadGear([13,13,15]);
  B.pegs=Array.from({length:12},(_,x)=>({type:'n',x,y:220,alive:false}));
  restore33(12);restore33(12);
@@ -189,7 +247,7 @@ console.log((()=>{
  training();$('#practiceGear').value='core2';$('#pair').value='';$('#trainer').value='knight';$('#trial').value='fire';$('#arenaChoice').value='0|';
  $('#testPlay').click();check(kit()[0].z===2&&JSON.stringify(profile.wear)===originalWear,'trial gear');
  comboGuide();elementGuide();
- return 'crown, inspection, damage breakdown, tips, rounds, gear, resume, loot, reactions, awakenings and training ok'
+ return 'direct hits, projectiles, boss phase, crown, inspection, damage breakdown, tips, rounds, gear, resume, loot, reactions, awakenings and training ok'
  })());
 return (async()=>{
  let server=null;client3={d:{runTransaction:async(_,f)=>{const value=f(server);if(value)server=value;return {committed:!!value}},serverTimestamp:()=>123}};

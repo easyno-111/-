@@ -75,5 +75,21 @@ module.exports = async function town(browser, baseURL, activeContexts) {
   assert.equal(await page.evaluate(()=>B.shotTick),frozen);
   await lens.tap();
   await page.waitForFunction(t=>B.shotTick>t||B.phase!=='shot',frozen);
+  // Confirm the touch report separates a mid-flight laser from the ball.
+  const loss=await page.evaluate(()=>{
+    G.ancient=[{s:0,z:11,q:0,opts:[]}];
+    startBattle('battle',0,true);fire();
+    const e=frontEnemy(),hp=e.hp;e.armor=0;
+    const peg={x:120,y:220,type:'n',alive:true};
+    contact33(B.balls[0],peg);contact33(B.balls[0],peg);
+    lens35(true);
+    return hp-e.hp;
+  });
+  assert.equal(loss,2);
+  await page.locator('#report35').tap();
+  const report=await page.locator('#modal.open').innerText();
+  assert.match(report,/인공위성 ×1/);
+  assert.match(report,/체력 −2/);
+  await shot('acorn-instant');
   assert.deepEqual(errors,[]);
 };

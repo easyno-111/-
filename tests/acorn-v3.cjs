@@ -72,6 +72,44 @@ console.log((()=>{
   loadGear(ids);check(combo33(kit())[1]===name,'set '+name);
   renderBattle(ctx);
  }
+ const pin34=(x=110)=>({x,y:240,r:3,type:'n',alive:true});
+ for(const [a,b,name] of reactions){
+  loadGear([]);B.element=b;
+  const q=pin34(),next=pin34(128);B.pegs=[q,next];
+  infuse34(q,a);infuse34(q,a);infuse34(q,a);infuse34(q,a);
+  check(q.depth===3&&match34(b,a).name===name,'stack '+name);
+  const charge=B.charge;
+  impact34(B.balls[0],q,[next]);
+  check(B.reactions===1&&B.k33.seen.has(name)&&!q.coat&&next.alive&&B.charge===charge,'reaction '+name);
+  drawField34(ctx)
+ }
+ loadGear([2]);B.element='impact';
+ const twin=pin34();infuse34(twin,'ice');infuse34(twin,'fire');infuse34(twin,'leaf');
+ check(twin.second==='fire'&&pair34(twin,B.element)[1]==='fire','prepared pair priority');
+ impact34({child:true},twin,[]);check(!B.reactions&&twin.coat==='ice','no child reaction');
+ for(let i=0;i<5;i++){
+  const q=pin34();infuse34(q,'ice');impact34(B.balls[0],q,[])
+ }
+ check(B.reactions===3&&B.k33.revives===5,'reaction limit');
+ for(const [id,el] of Object.entries(cores34)){
+  loadGear([Number(id)]);B.element='impact';B.shotTick=15;
+  for(let i=0;i<10;i++){
+   const q=pin34();infuse34(q,el);impact34(B.balls[0],q,[]);B.shotTick++
+  }
+  check(B.k33.awake===22&&B.k33.meter===8,'one awakening '+el);
+  renderBattle(ctx)
+ }
+ loadGear([2]);B.element='fire';
+ const iceBall=B.balls[0],frozen=pin34(iceBall.x+17);frozen.y=iceBall.y;
+ B.pegs=[frozen];tick3(iceBall,0);
+ check(frozen.coat==='ice'&&frozen.alive&&!B.hits,'ice orbit');
+ onPegHit(iceBall,frozen);
+ check(B.k33.seen.has('열충격')&&frozen.regen===11,'orbit + fire');
+ for(let i=0;i<18;i++){tick++;updateBattle()}
+ check(frozen.alive,'ice restoration');
+ loadGear([]);B.tuned={...B.tuned,chain:true};B.reactions=1;B.zapDepth=1;
+ addHits(1,120,210);check(B.hits===.6,'chain after reaction');
+ B.zapDepth=0;addHits(1,120,210);check(B.hits===1.6,'direct hit');
  loadGear([4]);
  const ball=B.balls[0], peg={x:ball.x+17,y:ball.y,alive:true,type:'n'};
  B.pegs=[peg];tick3(ball,0);
@@ -93,7 +131,11 @@ console.log((()=>{
  toMap();G.gold=9999;resume3(0);check(G.gold!==9999,'resume');
  startBattle('boss',5,true);loot3('boss',()=>toMap());const n=profile.bag.length;check(available3()>=2,'ring unlock');
  $('#take3').click();loot3('boss',()=>{});check(profile.bag.length===n,'dupe');
- return 'rounds, gear, resume, loot ok'
+ const originalWear=JSON.stringify(profile.wear);
+ training();$('#practiceGear').value='core2';$('#pair').value='';$('#trainer').value='knight';$('#trial').value='fire';$('#arenaChoice').value='0|';
+ $('#testPlay').click();check(kit()[0].z===2&&JSON.stringify(profile.wear)===originalWear,'trial gear');
+ comboGuide();elementGuide();
+ return 'rounds, gear, resume, loot, reactions, awakenings and training ok'
  })());
 return (async()=>{
  let server=null;client3={d:{runTransaction:async(_,f)=>{const value=f(server);if(value)server=value;return {committed:!!value}},serverTimestamp:()=>123}};

@@ -368,6 +368,8 @@ button.deck-pick:hover{box-shadow:inset 0 0 0 2px var(--gold)}
 @media(max-width:359px){#scr-title button,#scr-bag button,#bagStats{font-size:11px}#bagStats{padding:3px}#townHero img{width:29px;height:29px}}
 #scr-choice .card,.modal-panel{background:linear-gradient(105deg,#40282a,#251724);border-color:#ad7750}
 #scr-choice .card small,.modal-panel .muted{color:#e1c8b3}
+@keyframes equip32{from{opacity:1;transform:rotate(var(--r)) translateY(0)}to{opacity:0;transform:rotate(var(--r)) translateY(-55px)}}
+#bagModel .spark32{pointer-events:none;position:absolute;left:50%;top:68%;width:4px;height:4px;background:#ffe889;box-shadow:0 0 6px #ff9f30;animation:equip32 .55s ease-out forwards}
 #round31{flex:none;padding:4px 10px;min-height:25px;background:#282947;border-bottom:2px solid #675c87;color:#ffde89;font-size:13px;letter-spacing:.3px}
 #round31 span{display:flex;gap:5px}#round31 i{display:block;width:16px;height:7px;background:#111324;box-shadow:0 0 0 1px #69618b}
 #round31 .now{background:#ffce68;box-shadow:0 0 5px #ffbf47}#round31 .done{background:#58c5a0}
@@ -2466,6 +2468,26 @@ function renderTitle(ctx){
  }
  ctx.clearRect(0,0,960,400);ctx.imageSmoothingEnabled=false;
  const t=tick/30;
+ // The far clouds and foreground flowers travel at different speeds.
+ const shift=(a.look-480);
+ ctx.globalAlpha=.38;
+ for(let i=0;i<7;i++){
+  const u=(80+i*144+t*3+shift*.25+1050)%1050-56,v=17+(i*13)%33;
+  d(Math.round(u),v,29,'#ffdfbd',3);d(Math.round(u-7),v-4,13,'#ffd3bb',5)
+ }
+ ctx.globalAlpha=1;
+ // Wheel on the forge wall, smith at the anvil.
+ for(let i=0;i<8;i++){
+  const angle=t*.45+i*Math.PI/4;
+  l(26,234,Math.round(26+21*Math.cos(angle)),Math.round(234+23*Math.sin(angle)),'#713c33',3)
+ }
+ d(27,235,5,'#dea05b');
+ const strike=Math.max(0,Math.sin(t*3));
+ drawSpr(ctx,SPR.hero,104,279+Math.round(strike*3),2);
+ b(137,301,20,10,'#341f32');b(132,297,30,5,'#625078');b(133,296,27,2,'#e3a981');
+ const hy=270+Math.round(strike*21);
+ l(126,290,144,hy,'#562a2a',4);b(138,hy-5,15,10,'#261f33');b(139,hy-4,13,4,'#c3adbd');
+ if(strike>.86)for(let i=0;i<9;i++)b(144+Math.sin(i*3)*18,291-((tick+7*i)%18),3,3,'#ffdb71');
  for(let i=0;i<26;i++){
   let u=t+i*2.4,r=10+i*1.28;
   b(870+r*Math.cos(u),220+1.35*r*Math.sin(u),3,3,i%3?'#fff1ff':'#ff99fd')
@@ -2483,6 +2505,11 @@ function renderTitle(ctx){
  }
  const cat=640+Math.round(58*Math.sin(t*.7));d(cat,365,9,'#342439',5);b(cat+4,353,10,11,'#342439');b(cat+4,350,3,4,'#342439');b(cat+11,350,3,4,'#342439');b(cat+11,356,2,2,'#ffe679');l(cat-7,364,cat-13,355+Math.sin(t*2)*4,'#342439',3);
  avatar32(ctx,a.x,358,2.1,walk,a.face);
+ for(let i=0;i<23;i++){
+  const u=i*51-90-shift*.16,v=395+Math.round(Math.sin(i*4)*6);
+  d(Math.round(u),v,15,'#263354',7);d(Math.round(u+6),v-4,9,'#376064',5);
+  b(u+5,v-10,5,4,i%2?'#ffe599':'#ffa6aa')
+ }
  for(let i=0;i<64;i++){
   const x=(83*i+t*12)%960,y=(i*67+t*21)%405;
   b(x+12*Math.sin(t+i),y,4,2,i%2?'#ffbe73':'#f991bc')
@@ -4480,6 +4507,7 @@ function paintBag32(){
  function equip(item,remove=false){
   if(!wear32(item,remove))return toast('아직 열리지 않은 부위예요.');
   state.selected=item.uid;repaint();toast(name3(item)+(remove?' 해제':' 장착'))
+  if(!remove&&document.body)for(let i=0;i<14;i++){const dot=document.createElement("i");dot.className="spark32";dot.style.setProperty("--r",i*360/14+"deg");$("#bagModel").appendChild(dot);setTimeout(()=>dot.remove(),600)}
  }
  $('#bagEquip').onclick=()=>equip(x,active);
  $('#bagManage').onclick=()=>inspect32(x);

@@ -107,10 +107,10 @@ function renderTodayDate() {
 
 // 기존 카드 ID를 유지해야 즐겨찾기와 기기별 정렬이 이어진다.
 function withAcornKnight(apps) {
-  const version = '3.0.0';
+  const version = '3.1.0';
   const url = 'acorn-knight.html?v=' + version;
   const primaryLabel = 'v' + version + ' 실행';
-  const description = '고대 유물을 장착하고 일반 2라운드와 정예 3라운드 전투에 도전하세요.';
+  const description = '별씨 마을에서 영웅과 고대 유물을 정비한 뒤 던전으로 출발하세요.';
   const existing = Object.entries(apps).find(([id, app]) => {
     const title = cleanText(app?.title).replace(/\s+/g, '');
     return id === 'app_acorn_knight'

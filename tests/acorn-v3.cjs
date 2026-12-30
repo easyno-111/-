@@ -13,12 +13,12 @@ await vm.runInNewContext(game+'\n('+checks.toString()+')()',context)
 })();
 function checks(){
 const tiles=new Set();
-for(let z=0;z<12;z++)for(let s=0;s<3;s++){
+for(let z=0;z<20;z++)for(let s=0;s<3;s++){
  const tile=jewel31({z,s});
  if(tile.width!==24||tile.height!==24)throw Error('tile size');
  tiles.add(tile.toBuffer('image/png').toString('base64'))
 }
-if(tiles.size!==36)throw Error('duplicate tile');
+if(tiles.size!==60)throw Error('duplicate tile');
 renderTitle(createCanvas(240,210).getContext('2d'));
 const menu=showChoices;
 let cards31;
@@ -39,7 +39,7 @@ if(discard32([starter,spare]))throw Error('favorite lost');
 spare.star=false;
 if(discard32([starter,spare])!==1||profile.bag.length!==1)throw Error('salvage');
 $('#townVault').click();atlas31(village);
-if(cards31.length!==36)throw Error('gallery');
+if(cards31.length!==60)throw Error('gallery');
 $('#btn-new').click();cards31[0].pick();
 if(G.hero!=='mage'||G.ancient[0].uid!=='starter')throw Error('loadout');
 showChoices=menu;
@@ -59,13 +59,39 @@ console.log((()=>{
  }
  check(G.wins===w+1,'reward once')
  }
- for(let z=0;z<12;z++){
+ for(let z=0;z<20;z++){
  G.ancient=[0,1,2].map(s=>({s,z,q:4,opts:[[0,5],[1,4],[2,8],[3,10]]}));
  startBattle('boss',2,true);if(!$('#round31').dataset.title.includes('보스'))throw Error('boss display');fire();
  for(let j=0;j<500&&B.phase==='shot';j++){tick++;updateBattle();if(j%25===0)renderBattle($('#cv-battle').getContext('2d'))}
  }
+ const loadGear=ids=>{
+  G.ancient=ids.map((z,s)=>({z,s,q:0,opts:[]}));
+  startBattle('battle',2,true);fire();
+ };
+ for(const [ids,name] of sets33){
+  loadGear(ids);check(combo33(kit())[1]===name,'set '+name);
+  renderBattle(ctx);
+ }
+ loadGear([4]);
+ const ball=B.balls[0], peg={x:ball.x+17,y:ball.y,alive:true,type:'n'};
+ B.pegs=[peg];tick3(ball,0);
+ check(peg.alive&&B.k33.marks.has(peg)&&!B.k33.n&&!B.hits,'orbit cannot hit remotely');
+ contact33({child:true},peg);
+ check(!B.k33.n&&!B.k33.dmg,'child triggered effects');
+ contact33(ball,peg);
+ check(B.k33.n===1&&B.k33.dmg===2,'marked impact');
+ loadGear([13,13,15]);
+ B.pegs=Array.from({length:12},(_,x)=>({type:'n',x,y:220,alive:false}));
+ restore33(12);restore33(12);
+ check(B.k33.revives===7&&B.k33.echo.size===7,'regen cap');
+ for(let i=0;i<12;i++)contact33(B.balls[0],B.pegs[i]);
+ copy33(B.balls[0],1,1);
+ check(B.balls.filter(o=>o.echo33).length===1,'copy cap');
+ loadGear([19]);B.shotTick=5;
+ const main=B.balls[0];hand33({x:main.x,y:main.y+10});hand33({x:main.x,y:main.y-10});
+ check(main.vy<0&&B.k33.pushed,'one manual push per shot');
  toMap();G.gold=9999;resume3(0);check(G.gold!==9999,'resume');
- startBattle('boss',5,true);loot3('boss',()=>toMap());const n=profile.bag.length;
+ startBattle('boss',5,true);loot3('boss',()=>toMap());const n=profile.bag.length;check(available3()>=2,'ring unlock');
  $('#take3').click();loot3('boss',()=>{});check(profile.bag.length===n,'dupe');
  return 'rounds, gear, resume, loot ok'
  })());

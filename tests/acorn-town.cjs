@@ -37,11 +37,19 @@ module.exports = async function town(browser, baseURL, activeContexts) {
   await page.locator('#townVault').tap();
   await page.locator('#scr-bag.active').waitFor();
   await slot.locator('img').waitFor();
+  await page.waitForFunction(()=>requested==='town'&&playing?.source.loop&&playing.source.buffer.duration>59);
   await shot('acorn-bag');
   await page.locator('#bagBack').tap();
+  const music=page.locator('#soundButton');
+  await music.tap();
+  await page.waitForFunction(()=>!playing&&!musicEnabled);
+  await music.tap();
+  await page.waitForFunction(()=>requested==='town'&&playing?.source.loop);
+
   await page.locator('#btn-new').tap();
   await page.locator('#scr-choice.active #ch-list .card').first().tap();
   await page.locator('#scr-act.active').waitFor();
+  await page.waitForFunction(()=>requested==='forest'&&playing?.source.loop&&playing.id==='forest');
   // Use the actual story loadout and a fresh first encounter.
   await page.evaluate(()=>startBattle('battle',0,true));
   const lens=page.locator('#lens35');

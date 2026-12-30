@@ -1,0 +1,46 @@
+// npm install --no-save @napi-rs/canvas
+// node tests/acorn-v3.cjs
+// DOM and remote writes are simulated. Run the two-device check in ACORN-SAVE.md separately.
+const fs=require('fs'),vm=require('vm'),{createCanvas}=require('@napi-rs/canvas');
+function node(){
+ let cls=new Set();
+ return {click(){this.onclick()},style:{setProperty(){}},children:[],dataset:{},classList:{add(...c){c.forEach(k=>cls.add(k))},remove(...c){c.forEach(k=>cls.delete(k))},toggle(){},contains(k){return cls.has(k)}},appendChild(c){this.children.push(c);if(this.children.length>5&&this.fx)this.children.shift()},querySelector:node,querySelectorAll:()=>[],append(){},replaceWith(){},prepend(){},remove(){},addEventListener(){},cloneNode:node,getContext:()=>createCanvas(240,400).getContext('2d')}
+}
+const registry={},data={};
+(async()=>{const context={Image:class{},window:node(),document:{...node(),querySelector:k=>{if(!registry[k]){registry[k]=node();registry[k].fx=k==='#fx'}return registry[k]},createElement:k=>k==='canvas'?createCanvas(1,1):node()},localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v},performance,console,location:{href:'file:///Index.html'},setTimeout(){},clearTimeout(){},requestAnimationFrame(){},createCanvas,fs};
+const game=fs.readFileSync(require('path').join(__dirname,'../acorn-knight.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
+await vm.runInNewContext(game+'\n('+checks.toString()+')()',context)
+})();
+function checks(){
+chooseHero();armory(chooseHero,'knight');startMode('story','knight');toMap();
+const frame=createCanvas(240,400),ctx=frame.getContext('2d');
+startBattle('elite',3);renderBattle(ctx);syncControls();
+console.log((()=>{
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ for(const kind of ['battle','elite']){
+ startBattle(kind,2);const total=kind==='battle'?2:3, w=G.wins;
+ for(let i=1;i<=total;i++){
+ check(B.wave===i&&B.waves===total&&G.wins===w,'round count');
+ B.charge=21;B.enemies.forEach(e=>e.hp=0);victory();victory();
+ for(let j=0;j<49;j++)updateBattle();
+ check(B.charge===21,'charge')
+ }
+ check(G.wins===w+1,'reward once')
+ }
+ for(let z=0;z<12;z++){
+ G.ancient=[0,1,2].map(s=>({s,z,q:4,opts:[[0,5],[1,4],[2,8],[3,10]]}));
+ startBattle('boss',2,true);fire();
+ for(let j=0;j<500&&B.phase==='shot';j++){tick++;updateBattle();if(j%25===0)renderBattle($('#cv-battle').getContext('2d'))}
+ }
+ toMap();G.gold=9999;resume3(0);check(G.gold!==9999,'resume');
+ startBattle('boss',5,true);loot3('boss',()=>toMap());const n=profile.bag.length;
+ $('#take3').click();loot3('boss',()=>{});check(profile.bag.length===n,'dupe');
+ return 'rounds, gear, resume, loot ok'
+ })());
+return (async()=>{
+ let server=null;client3={d:{runTransaction:async(_,f)=>{const value=f(server);if(value)server=value;return {committed:!!value}},serverTimestamp:()=>123}};
+ cloud={key:'mock',user:{email:'fixture'}};pending3=true;await push3();if(server.rev!==1)throw Error('push');profile.nuts=123;pending3=true;await push3();if(JSON.parse(server.body).nuts!==123)throw Error('save');
+ server.rev++;pending3=true;await push3();if(!conflict3)throw Error('conflict');
+ return 'sync ok'
+ })().then(console.log)
+}

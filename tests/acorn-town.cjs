@@ -1,0 +1,46 @@
+// Launched in a fresh browser context by the portal interaction suite.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+module.exports = async function town(browser, baseURL, activeContexts) {
+  const ctx = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  activeContexts.add(ctx);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('https://**', route => route.abort());
+  const shot = async name => {
+    if (!process.env.PORTAL_TEST_ARTIFACTS) return;
+    fs.mkdirSync(process.env.PORTAL_TEST_ARTIFACTS,{recursive:true});
+    await page.screenshot({path:path.join(process.env.PORTAL_TEST_ARTIFACTS,name+'.png')});
+  };
+  await page.goto(new URL('acorn-knight.html',baseURL).href);
+  await page.locator('#townHero img').waitFor();
+  assert(await page.locator('#world32').evaluate(el => el.clientWidth > el.parentNode.clientWidth));
+  await shot('acorn-town');
+  await page.locator('[data-door="2"]').tap();
+  await page.locator('#scr-bag.active').waitFor();
+  const action = page.locator('#bagEquip');
+  assert.equal(await action.textContent(),'해제');
+  await action.tap();
+  assert.equal(await action.textContent(),'장착');
+  const tile = page.locator('[data-tile="0"]');
+  const slot = page.locator('[data-slot="0"]');
+  await tile.dragTo(slot);
+  assert.equal(await action.textContent(),'해제');
+  await action.tap();
+  await tile.tap();
+  await tile.tap();
+  assert.equal(await action.textContent(),'해제');
+  await page.reload();
+  await page.locator('#townVault').tap();
+  await page.locator('#scr-bag.active').waitFor();
+  await slot.locator('img').waitFor();
+  await shot('acorn-bag');
+  await page.locator('#bagBack').tap();
+  await page.locator('#btn-new').tap();
+  await page.locator('#scr-choice.active #ch-list .card').first().tap();
+  await page.locator('#scr-act.active').waitFor();
+  assert.deepEqual(errors,[]);
+};

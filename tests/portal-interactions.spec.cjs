@@ -134,6 +134,7 @@ async function mouseDrag(page, from, to) {
 }
 
 const tests = [
+  ['Acorn town and mobile equipment', () => require('./acorn-town.cjs')(browser, baseURL, activeContexts)],
   ['Acorn Knight opens the current version from the portal', async () => {
     const s = await setup({ mobile: true });
     const { page } = s;
